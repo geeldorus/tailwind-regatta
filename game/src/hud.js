@@ -13,7 +13,9 @@ import { logPage } from './harbourlog.js';
 import {
   benchNotes, cornerAdvice, finishVerdict, formGuide, pointsForPlace,
 } from './almanac.js';
-import { roundsRemaining, tableAfter, titleMaths } from './season.js';
+import {
+  nextRoundPreview, roundsRemaining, stillInTitleRace, tableAfter, titleMaths,
+} from './season.js';
 import { CORNERS } from './track.js';
 import { roundRect } from './render.js';
 
@@ -315,11 +317,15 @@ export function drawFinish(ctx, race) {
   ctx.fillText(
     `SEASON TABLE · ${season[0].name} ${season[0].points} pts leads · ` +
     `MARA P${maraRow.place} on ${maraRow.points} pts ` +
-    `(${maraRow.movement > 0 ? '▲' + maraRow.movement : maraRow.movement < 0 ? '▼' + -maraRow.movement : '—'})`,
+    `(${maraRow.movement > 0 ? '▲' + maraRow.movement : maraRow.movement < 0 ? '▼' + -maraRow.movement : '—'})` +
+    ` · still in the title race: ${stillInTitleRace(order).length} of 8`,
     VIEW_W / 2, 572);
+  ctx.font = '13.5px system-ui, sans-serif'; ctx.fillStyle = '#90a4ae';
+  ctx.fillText(nextRoundPreview().line, VIEW_W / 2, 592);
+  ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 20px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 24px system-ui, sans-serif';
-  ctx.fillText('PRESS R TO RACE AGAIN', VIEW_W / 2, 592);
+  ctx.fillText('PRESS R TO RACE AGAIN', VIEW_W / 2, 618);
   ctx.fillStyle = 'rgba(9,47,63,0.94)'; ctx.fillRect(0, VIEW_H - 34, VIEW_W, 34);
   ctx.fillStyle = '#ffe082'; ctx.font = 'bold 16.5px system-ui, sans-serif';
   ctx.fillText(TOTALS_LINE, VIEW_W / 2, VIEW_H - 16);

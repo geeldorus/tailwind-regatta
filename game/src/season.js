@@ -124,6 +124,34 @@ export function roundsRemaining() {
   };
 }
 
+// The next round on the calendar after today, with the wind character
+// the fleet should rig for and the points swing it can still produce:
+// first place there is worth a whole race of today's midfield.
+export function nextRoundPreview() {
+  const next = SEASON_ROUNDS.find((r) => r.round === CURRENT_ROUND + 1);
+  if (!next) return null;
+  return {
+    ...next,
+    winnerPoints: pointsForPlace(1),
+    swing: pointsForPlace(1) - pointsForPlace(8),
+    line: `Next: R${next.round} ${next.harbour} — ${next.wind}; ` +
+      `a win there swings ${pointsForPlace(1) - pointsForPlace(8)} pts on last place.`,
+  };
+}
+
+// How many of the eight can still mathematically win the season after
+// today, given the points left on the table: the almanac's way of
+// saying whose Gull Rock final is a coronation and whose is a race.
+export function stillInTitleRace(finishOrder) {
+  const table = tableAfter(finishOrder);
+  const leaderPoints = table[0].points;
+  const roundsLeft = SEASON_ROUNDS.filter((r) => r.round > CURRENT_ROUND).length;
+  const maxGain = roundsLeft * pointsForPlace(1);
+  return table
+    .filter((row) => row.points + maxGain >= leaderPoints)
+    .map((row) => row.name);
+}
+
 // A seeded form line for each rival across the sailed rounds, used by
 // the almanac page: best finish, worst finish, and whether their
 // season is rising or fading into the home round.
