@@ -13,6 +13,7 @@ import { logPage } from './harbourlog.js';
 import {
   benchNotes, cornerAdvice, finishVerdict, formGuide, pointsForPlace,
 } from './almanac.js';
+import { roundsRemaining, tableAfter, titleMaths } from './season.js';
 import { CORNERS } from './track.js';
 import { roundRect } from './render.js';
 
@@ -253,9 +254,14 @@ export function drawTitle(ctx, race) {
   ctx.fillText(
     'FORM GUIDE · ' + form.map((f) => `P${f.place} ${f.name} ${f.sail.toFixed(1)} m²`).join('  ·  '),
     VIEW_W / 2, 492);
+  // Season maths and the calendar still to sail, under the form guide.
+  ctx.font = 'bold 15px system-ui, sans-serif'; ctx.fillStyle = '#b3e5fc';
+  ctx.fillText(titleMaths(race).line, VIEW_W / 2, 518);
+  ctx.font = '14px system-ui, sans-serif'; ctx.fillStyle = '#90a4ae';
+  ctx.fillText(roundsRemaining().line, VIEW_W / 2, 542);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 30px system-ui, sans-serif';
-  ctx.fillText('PRESS ENTER OR CLICK TO RACE', VIEW_W / 2, 528);
+  ctx.fillText('PRESS ENTER OR CLICK TO RACE', VIEW_W / 2, 580);
   ctx.fillStyle = 'rgba(9,47,63,0.94)'; ctx.fillRect(0, VIEW_H - 34, VIEW_W, 34);
   ctx.fillStyle = '#ffe082'; ctx.font = 'bold 16.5px system-ui, sans-serif';
   ctx.fillText(TOTALS_LINE, VIEW_W / 2, VIEW_H - 16);
@@ -300,7 +306,17 @@ export function drawFinish(ctx, race) {
   const verdict = finishVerdict(order);
   ctx.fillStyle = '#e0f2f1'; ctx.font = '16.5px system-ui, sans-serif';
   ctx.textAlign = 'left';
-  wrapText(ctx, verdict.line, VIEW_W / 2 - 290, 548, 580, 20);
+  wrapText(ctx, verdict.line, VIEW_W / 2 - 290, 540, 580, 20);
+  // The season table after today's points pay out, movement included.
+  const season = tableAfter(order);
+  const maraRow = season.find((r) => r.you);
+  ctx.fillStyle = '#ffe082'; ctx.font = 'bold 15px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(
+    `SEASON TABLE · ${season[0].name} ${season[0].points} pts leads · ` +
+    `MARA P${maraRow.place} on ${maraRow.points} pts ` +
+    `(${maraRow.movement > 0 ? '▲' + maraRow.movement : maraRow.movement < 0 ? '▼' + -maraRow.movement : '—'})`,
+    VIEW_W / 2, 572);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 24px system-ui, sans-serif';
   ctx.fillText('PRESS R TO RACE AGAIN', VIEW_W / 2, 592);
