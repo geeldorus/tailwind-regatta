@@ -10,6 +10,9 @@ import {
 } from './config.js';
 import { player, standings, forecast, gustNow } from './race.js';
 import { logPage } from './harbourlog.js';
+import {
+  benchNotes, cornerAdvice, finishVerdict, formGuide, pointsForPlace,
+} from './almanac.js';
 import { CORNERS } from './track.js';
 import { roundRect } from './render.js';
 
@@ -141,7 +144,14 @@ function drawHarbourLog(ctx, race) {
     ctx.fillStyle = '#b3e5fc'; ctx.font = '12px system-ui, sans-serif';
     cy = wrapText(ctx, line.body, x + 14, cy, w - 28, 13) + 17;
   }
-  const written = (race.log || []).slice(0, 2);
+  // The almanac's corner advice for the bend you are in right now.
+  const advice = cornerAdvice(race, player(race));
+  ctx.fillStyle = '#ffe082'; ctx.font = 'bold 12px system-ui, sans-serif';
+  cy = wrapText(
+    ctx,
+    `ALMANAC: ${advice.corner} wants ${advice.sail.toFixed(1)} m² — ${advice.verdict}`,
+    x + 14, cy, w - 28, 13) + 16;
+  const written = (race.log || []).slice(0, 1);
   ctx.fillStyle = '#ffe082'; ctx.font = '11.5px system-ui, sans-serif';
   for (const entry of written) {
     ctx.fillText(`${entry.at}  ${entry.text}`, x + 14, cy);
@@ -229,13 +239,20 @@ export function drawTitle(ctx, race) {
   ctx.textAlign = 'left'; ctx.font = '20px system-ui, sans-serif'; ctx.fillStyle = '#e0f2f1';
   const lines = [
     '↑ drive · ← → steer · SHIFT drift for a boost · F use item',
-    'Q reef the sail · E unfurl it — every 0.8 m² is priced on the kart:',
-    'more canvas = more km/h, wider turn radius, gust gates grab harder,',
-    'and the pier arch only clears 4.8 m². Reef before the arch,',
-    'unfurl on the straight, and read the Harbourmaster\'s Log:',
-    'Wren telegraphs every rival\'s next reef before they make it.',
+    'Q reef the sail · E unfurl it — every 0.8 m² is priced on the kart.',
+    ...benchNotes(),
   ];
-  lines.forEach((line, i) => ctx.fillText(line, VIEW_W / 2 - 398, 282 + i * 32));
+  ctx.font = '19px system-ui, sans-serif';
+  lines.forEach((line, i) => {
+    wrapText(ctx, line, VIEW_W / 2 - 398, 282 + i * 32, 796, 24);
+  });
+  // The almanac's form guide for the grid: who Wren fancies, and why.
+  const form = formGuide(race);
+  ctx.font = 'bold 16px system-ui, sans-serif'; ctx.fillStyle = '#ffe082';
+  ctx.textAlign = 'center';
+  ctx.fillText(
+    'FORM GUIDE · ' + form.map((f) => `P${f.place} ${f.name} ${f.sail.toFixed(1)} m²`).join('  ·  '),
+    VIEW_W / 2, 492);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 30px system-ui, sans-serif';
   ctx.fillText('PRESS ENTER OR CLICK TO RACE', VIEW_W / 2, 528);
@@ -273,11 +290,20 @@ export function drawFinish(ctx, race) {
     ctx.fillText(
       kart.finished ? fmtTime(kart.finishTime)
         : `+${Math.round((order[0].progress - kart.progress) / 7)} m`,
-      VIEW_W / 2 + 272, y);
+      VIEW_W / 2 + 196, y);
+    // Championship points beside every place: the almanac pays out.
+    ctx.fillStyle = '#ffe082'; ctx.font = 'bold 17px system-ui, sans-serif';
+    ctx.fillText(`${pointsForPlace(i + 1)} pts`, VIEW_W / 2 + 272, y);
     ctx.textAlign = 'center';
   });
+  // Wren's verdict on what decided it, from the winner's dossier.
+  const verdict = finishVerdict(order);
+  ctx.fillStyle = '#e0f2f1'; ctx.font = '16.5px system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  wrapText(ctx, verdict.line, VIEW_W / 2 - 290, 548, 580, 20);
+  ctx.textAlign = 'center';
   ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 24px system-ui, sans-serif';
-  ctx.fillText('PRESS R TO RACE AGAIN', VIEW_W / 2, 576);
+  ctx.fillText('PRESS R TO RACE AGAIN', VIEW_W / 2, 592);
   ctx.fillStyle = 'rgba(9,47,63,0.94)'; ctx.fillRect(0, VIEW_H - 34, VIEW_W, 34);
   ctx.fillStyle = '#ffe082'; ctx.font = 'bold 16.5px system-ui, sans-serif';
   ctx.fillText(TOTALS_LINE, VIEW_W / 2, VIEW_H - 16);
